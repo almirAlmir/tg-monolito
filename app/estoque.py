@@ -3,6 +3,8 @@ from sqlalchemy.orm import Session
 from database import SessionLocal
 from app import models
 
+msg_produto_nao_encontrado_estoque = "Produto não encontrado no estoque"
+
 router = APIRouter(prefix="/estoque", tags=["estoque"])
 
 def get_db():
@@ -17,14 +19,14 @@ def get_db():
 def consultar_quantidade(produto_id: int, db: Session = Depends(get_db)):
     estoque = db.query(models.Estoque).filter(models.Estoque.produto_id == produto_id).first()
     if not estoque:
-        raise HTTPException(status_code=404, detail="Produto não encontrado no estoque")
+        raise HTTPException(status_code=404, detail=msg_produto_nao_encontrado_estoque)
     return {"produto_id": produto_id, "quantidade": estoque.quantidade}
 
 @router.post("/{produto_id}/atualizar")
 def atualizar_quantidade(produto_id: int, quantidade: int, db: Session = Depends(get_db)):
     estoque = db.query(models.Estoque).filter(models.Estoque.produto_id == produto_id).first()
     if not estoque:
-        raise HTTPException(status_code=404, detail="Produto não encontrado no estoque")
+        raise HTTPException(status_code=404, detail=msg_produto_nao_encontrado_estoque)
     nova_quantidade = estoque.quantidade + quantidade
     if nova_quantidade < 0:
         raise HTTPException(status_code=400, detail="Estoque insuficiente")
